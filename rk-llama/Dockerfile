@@ -29,13 +29,17 @@ RUN wget https://apt.llvm.org/llvm.sh && \
 
 # Build rk-llama.cpp mit RKNPU2 Support und Clang-21
 # No -march flags, no extra cmake options — exactly like NotPunchnox rkllama reference build
-RUN git clone --depth=1 -b rknpu2 https://github.com/invisiofficial/rk-llama.cpp.git /build/rk-llama.cpp
+# LLAMA_COMMIT kommt vom Workflow: neuer Wert -> Clone wird nicht aus dem Cache genommen
+ARG LLAMA_COMMIT=unknown
+RUN git clone --depth=1 -b rknpu2 https://github.com/invisiofficial/rk-llama.cpp.git /build/rk-llama.cpp && \
+    echo "$LLAMA_COMMIT"
 
 WORKDIR /build/rk-llama.cpp
 
 # librknnrt.so aus Repo sichern, dann bauen, dann zurückschieben
 RUN cmake -S . -B build \
         -DLLAMA_RKNPU2=ON \
+        -DLLAMA_USE_PREBUILT_UI=OFF \
         -DCMAKE_C_COMPILER=clang-21 \
         -DCMAKE_CXX_COMPILER=clang++-21 && \
     cmake --build build -j "$(nproc)" && \

@@ -57,6 +57,7 @@ jobs:
         run: |
             nerdctl --address /run/k3s/containerd/containerd.sock \
               build \
+              --build-arg LLAMA_COMMIT=${{ needs.check.outputs.latest_commit }} \
               -t ghcr.io/daywalker91/rk-llama:latest \
               -t ghcr.io/daywalker91/rk-llama:${{ needs.check.outputs.latest_commit }} \
               ./rk-llama
